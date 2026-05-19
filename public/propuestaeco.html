@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Propuesta económica - Sistema MX Recubrimientos</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --soft: #f8fafc;
+        --brand: #111827;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .page {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 36px 18px;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        background: #fff;
+      }
+
+      .brand {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+
+      .logo {
+        width: 60px;
+        height: 60px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+        display: grid;
+        place-items: center;
+      }
+
+      .logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: 0.2px;
+      }
+
+      .subtitle {
+        margin-top: 4px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .meta {
+        text-align: right;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .meta strong {
+        color: var(--text);
+      }
+
+      section {
+        margin-top: 16px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      section > .hd {
+        padding: 12px 16px;
+        background: var(--soft);
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        color: #374151;
+      }
+
+      section > .bd {
+        padding: 16px;
+      }
+
+      p {
+        margin: 0 0 10px 0;
+        color: #111827;
+        font-size: 13.5px;
+        line-height: 1.55;
+      }
+
+      ul {
+        margin: 8px 0 0 18px;
+        padding: 0;
+        font-size: 13.5px;
+        line-height: 1.55;
+      }
+
+      li {
+        margin: 6px 0;
+        color: #111827;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      @media (min-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .box {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        background: #fff;
+      }
+
+      .k {
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+      }
+
+      .v {
+        margin-top: 4px;
+        font-size: 13.5px;
+        font-weight: 650;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--soft);
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .right {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        color: #374151;
+        background: #fff;
+        gap: 8px;
+      }
+
+      .total {
+        font-size: 16px;
+        font-weight: 800;
+      }
+
+      .footer {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border: 1px dashed var(--border);
+        border-radius: 16px;
+        background: #fff;
+      }
+
+      .footerBrand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid #f1f5f9;
+      }
+
+      .footerBrandLeft {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 240px;
+      }
+
+      .tusLogo {
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fff;
+        display: grid;
+        place-items: center;
+      }
+
+      .tusLogo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .footerBrandTitle {
+        font-size: 12.5px;
+        font-weight: 750;
+      }
+
+      .footerBrandMeta {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .actions {
+        margin-top: 12px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      button {
+        border: 1px solid var(--border);
+        background: #fff;
+        color: #111827;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      button.primary {
+        background: var(--brand);
+        color: #fff;
+        border-color: var(--brand);
+      }
+
+      @media print {
+        .actions {
+          display: none;
+        }
+        .page {
+          padding: 0;
+        }
+        header,
+        section,
+        .footer {
+          border-color: #d1d5db;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <div class="brand">
+          <div class="logo">
+            <img src="/logo.png" alt="MX Recubrimientos" />
+          </div>
+          <div>
+            <h1>Propuesta económica</h1>
+            <div class="subtitle">Sistema de cotización + inventario + pedidos a proveedor</div>
+          </div>
+        </div>
+        <div class="meta">
+          <div><strong>Cliente:</strong> MX Recubrimientos</div>
+          <div><strong>Contacto:</strong> Montserrat Sánchez Castellan</div>
+          <div><strong>Fecha:</strong> <span id="fecha"></span></div>
+        </div>
+      </header>
+
+      <section>
+        <div class="hd">Resumen</div>
+        <div class="bd">
+          <p>
+            Esta propuesta económica contempla el desarrollo e implementación de un sistema
+            hecho a la medida para MX Recubrimientos, enfocado en operar el mostrador con
+            rapidez: <strong>cotizar con IVA automático</strong>, consultar
+            <strong>existencias</strong> y, cuando falte producto,
+            <strong>generar pedidos a proveedor</strong>.
+          </p>
+          <p class="muted">
+            La inversión se justifica en ahorro de tiempo, reducción de errores (precios/stock),
+            control del inventario y trazabilidad del día a día.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <div class="hd">Inversión</div>
+        <div class="bd">
+          <div class="grid">
+            <div class="box">
+              <div class="k">Paquete MVP (fase 1)</div>
+              <div class="v">Implementación base</div>
+              <ul>
+                <li>POS / Cotización (cliente, carrito, totales, IVA 16%).</li>
+                <li>Inventario básico (stock, mínimos).</li>
+                <li>Faltantes: pedido a proveedor (pendiente).</li>
+                <li>Documento imprimible / PDF con logo y membrete.</li>
+                <li>Despliegue en Vercel (demo/productivo).</li>
+              </ul>
+            </div>
+            <div class="box">
+              <div class="k">Monto</div>
+              <div class="v">$ <span class="total">XX,XXX</span> MXN</div>
+              <p class="muted" style="margin-top: 8px">
+                Este monto se ajusta con base en el levantamiento final (catálogo, formatos,
+                procesos internos y alcance de inventario).
+              </p>
+              <p>
+                <span class="pill"><strong>Entrega:</strong>&nbsp;MVP funcional</span>
+                <span class="pill" style="margin-left: 8px"><strong>Stack:</strong>&nbsp;Vercel + Supabase</span>
+              </p>
+            </div>
+          </div>
+
+          <p class="muted" style="margin-top: 10px">
+            Nota: por ahora el monto está como <strong>placeholder</strong> (XX,XXX). Dime el
+            precio que quieres proponer y lo dejo fijo con opciones de pago.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <div class="hd">Justificación del precio (valor / ventajas)</div>
+        <div class="bd">
+          <div class="grid">
+            <div class="box">
+              <div class="k">Menos clicks = más ventas</div>
+              <ul>
+                <li>Atiende más rápido en mostrador.</li>
+                <li>Cotizaciones en segundos con formato profesional.</li>
+                <li>Menos fricción para teléfono o mostrador.</li>
+              </ul>
+            </div>
+            <div class="box">
+              <div class="k">Control real del negocio</div>
+              <ul>
+                <li>Stock visible al instante (evita prometer producto inexistente).</li>
+                <li>Alertas por mínimos y faltantes.</li>
+                <li>Pedido a proveedor directo desde el faltante.</li>
+              </ul>
+            </div>
+            <div class="box">
+              <div class="k">Reducción de errores</div>
+              <ul>
+                <li>Precios centralizados (ya no se cotiza "a ojo").</li>
+                <li>IVA 16% automático siempre después del subtotal.</li>
+                <li>Histórico de cotizaciones y pedidos.</li>
+              </ul>
+            </div>
+            <div class="box">
+              <div class="k">Escalable sin rehacer</div>
+              <ul>
+                <li>Listas de precios especiales por cliente (fase 2).</li>
+                <li>Usuarios/roles y auditoría (fase 2).</li>
+                <li>Ventas, kardex, reportes, cortes (fase 3).</li>
+                <li>Portal de facturación/autofactura (fase 4).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="hd">Costos operativos (arranque gratis)</div>
+        <div class="bd">
+          <p>
+            Para iniciar, se propone desplegar en planes gratuitos:
+            <strong>Vercel</strong> (hosting) y <strong>Supabase Free</strong> (base de datos).
+          </p>
+          <ul>
+            <li>
+              En MVP/demo se puede operar sin login y con datos base; posteriormente se activa
+              persistencia y roles.
+            </li>
+            <li>
+              Cuando el volumen crezca (usuarios/sucursales/reportes), se migra a planes de pago
+              sin cambiar el sistema.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <div class="hd">Opciones de pago (configurable)</div>
+        <div class="bd">
+          <p class="muted">Elige la que te convenga y la dejo fija en el documento.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Opción</th>
+                <th>Detalle</th>
+                <th class="right">Pago</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>A</strong></td>
+                <td>50% anticipo + 50% contra entrega del MVP</td>
+                <td class="right">$ XX,XXX</td>
+              </tr>
+              <tr>
+                <td><strong>B</strong></td>
+                <td>3 pagos (inicio / mitad / entrega)</td>
+                <td class="right">$ XX,XXX</td>
+              </tr>
+              <tr>
+                <td><strong>C</strong></td>
+                <td>MVP + mensualidad de soporte (opcional, fase 2+)</td>
+                <td class="right">$ XX,XXX</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="footer">
+        <div class="grid">
+          <div>
+            <div class="k">Alcance incluido</div>
+            <ul>
+              <li>Levantamiento y ajustes del flujo POS.</li>
+              <li>Implementación del MVP (fase 1) + despliegue.</li>
+              <li>1 ronda de ajustes menores posterior a la entrega.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="k">No incluido (por ahora)</div>
+            <ul>
+              <li>Integración PAC / facturación CFDI (fase 4).</li>
+              <li>Integración con lectores/impresoras específicas (se revisa en sitio).</li>
+              <li>Contabilidad / ERP externo.</li>
+            </ul>
+            <div class="actions">
+              <button onclick="window.print()">Imprimir / Guardar PDF</button>
+              <button class="primary" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+                Ir arriba
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="footerBrand">
+          <div class="footerBrandLeft">
+            <div class="tusLogo">
+              <img src="/tuslogo.png" alt="The Unknown Shopper" />
+            </div>
+            <div>
+              <div class="footerBrandTitle">The Unknown Shopper</div>
+              <div class="footerBrandMeta">the@unknownshoppers.com</div>
+            </div>
+          </div>
+          <div class="footerBrandMeta">Propuesta económica</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var el = document.getElementById("fecha");
+        if (el) {
+          el.textContent = new Date().toLocaleDateString("es-MX", {
+            year: "numeric",
+            month: "long",
+            day: "2-digit",
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
