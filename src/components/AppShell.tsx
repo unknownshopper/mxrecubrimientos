@@ -38,6 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <nav className="hidden items-center gap-1 sm:flex">
             <NavLink href="/" label="Inicio" />
             <NavLink href="/pos" label="POS" />
+            <NavLink href="/cotizaciones" label="Cotizaciones" />
             <NavLink href="/inventario" label="Inventario" />
             <NavLink href="/clientes" label="Clientes" />
           </nav>
@@ -53,13 +54,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="mx-auto w-full max-w-6xl px-4 py-4">{children}</div>
 
       <footer className="border-t border-zinc-200 bg-white">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4">
-          <div className="text-xs text-zinc-500">MX Recubrimientos · Demo</div>
-          <div className="flex items-center gap-2">
-            <div className="relative h-6 w-6 overflow-hidden rounded-md border border-zinc-200 bg-white">
-              <Image src="/tuslogo.png" alt="The Unknown Shopper" fill sizes="24px" />
+        <div className="mx-auto w-full max-w-6xl px-4 py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center justify-between gap-3 sm:justify-start">
+              <div className="text-xs text-zinc-600">
+                <div className="font-semibold text-zinc-900">MX Recubrimientos</div>
+                <div className="text-zinc-500">Sistema POS · Demo</div>
+              </div>
+
+              <div className="hidden text-xs text-zinc-400 sm:block">|</div>
+
+              <div className="hidden text-xs text-zinc-500 sm:block">
+                <div className="font-semibold text-zinc-700">Accesos rápidos</div>
+                <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1">
+                  <Link href="/pos" className="hover:text-zinc-900">POS</Link>
+                  <Link href="/cotizaciones" className="hover:text-zinc-900">Cotizaciones</Link>
+                  <Link href="/inventario" className="hover:text-zinc-900">Inventario</Link>
+                  <Link href="/clientes" className="hover:text-zinc-900">Clientes</Link>
+                </div>
+              </div>
             </div>
-            <div className="text-xs text-zinc-500">The Unknown Shopper · the@unknownshoppers.com</div>
+
+            <div className="flex items-center justify-between gap-3 sm:justify-end">
+              <div className="flex items-center gap-2">
+                <div className="relative h-7 w-20 overflow-hidden rounded-md border border-zinc-200 bg-white">
+                  <Image src="/tuslogo.png" alt="The Unknown Shopper" fill sizes="80px" />
+                </div>
+                <div className="text-xs text-zinc-500">
+                  <div className="font-semibold text-zinc-700">The Unknown Shopper</div>
+                  <div className="text-zinc-500">the@unknownshoppers.com</div>
+                </div>
+              </div>
+
+              <div className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-semibold text-zinc-600">
+                Build demo
+              </div>
+            </div>
           </div>
         </div>
       </footer>

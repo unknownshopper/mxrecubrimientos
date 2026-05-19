@@ -16,11 +16,14 @@ export type DemoClient = {
   nombre: string;
   telefono: string;
   email?: string;
+  tipo: "no_factura" | "factura";
+  aliases?: string[];
+  telefonoNorm?: string;
 };
 
 export const IVA_RATE = 0.16;
 
-export const DEMO_DATA_VERSION = 2;
+export const DEMO_DATA_VERSION = 3;
 
 function makeId(prefix: string, n: number) {
   return `${prefix}${String(n).padStart(2, "0")}`;
@@ -178,12 +181,23 @@ export const demoProducts: DemoProduct[] = [
 ];
 
 export const demoClients: DemoClient[] = [
-  { id: "c1", nombre: "Público general", telefono: "" },
+  { id: "c1", nombre: "Público general", telefono: "", tipo: "no_factura", aliases: [] },
   {
     id: "c2",
     nombre: "Constructora del Sureste",
     telefono: "9991112233",
     email: "compras@constructorasur.mx",
+    tipo: "factura",
+    aliases: [],
+    telefonoNorm: "9991112233",
   },
-  { id: "c3", nombre: "María López", telefono: "9992223344", email: "" },
+  {
+    id: "c3",
+    nombre: "Hotel Riviera",
+    telefono: "9994445566",
+    email: "admin@hotelriviera.mx",
+    tipo: "factura",
+    aliases: [],
+    telefonoNorm: "9994445566",
+  },
 ];

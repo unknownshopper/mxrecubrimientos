@@ -95,3 +95,18 @@ export function Badge({
     </span>
   );
 }
+
+export function Callout({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+      <div className="text-sm font-semibold text-zinc-900">{title}</div>
+      <div className="mt-1 text-sm text-zinc-600">{children}</div>
+    </div>
+  );
+}
