@@ -56,7 +56,7 @@ export function Button({
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "danger";
 }) {
-  const { className, ...rest } = props;
+  const { className, type, ...rest } = props;
 
   const base =
     "inline-flex h-10 items-center justify-center rounded-lg px-3 text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
@@ -68,7 +68,7 @@ export function Button({
         ? "bg-red-600 text-white hover:bg-red-500"
         : "border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50";
 
-  return <button {...rest} className={`${base} ${styles} ${className ?? ""}`} />;
+  return <button {...rest} type={type ?? "button"} className={`${base} ${styles} ${className ?? ""}`} />;
 }
 
 export function Badge({

@@ -356,6 +356,7 @@ export default function PosPage() {
     checkout,
     ensureNoFacturaClient,
     addCotizacion,
+    addVenta,
   } = useDemoStore();
 
   const [clientId, setClientId] = useState<DemoClient["id"]>("");
@@ -365,6 +366,8 @@ export default function PosPage() {
   const [selectedMarca, setSelectedMarca] = useState<string>("");
   const [contacto, setContacto] = useState<string>("");
   const [notice, setNotice] = useState<string>("");
+  const [lastActivityMs, setLastActivityMs] = useState<number>(() => Date.now());
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
     const lastClientId = window.localStorage.getItem("mxr_last_client_id");
@@ -374,6 +377,15 @@ export default function PosPage() {
       if (lastContacto) setContacto(lastContacto);
     }, 0);
   }, []);
+
+  useEffect(() => {
+    const t = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  function markActivity() {
+    setLastActivityMs(Date.now());
+  }
 
   useEffect(() => {
     if (clientId) return;
@@ -435,6 +447,26 @@ export default function PosPage() {
     );
   }, [cartView]);
 
+  const showTutorialStep1 = useMemo(() => {
+    return cartView.length === 0 && !notice;
+  }, [cartView.length, notice]);
+
+  const isIdle = useMemo(() => {
+    return nowMs - lastActivityMs > 7000;
+  }, [nowMs, lastActivityMs]);
+
+  const showIdleHelp = useMemo(() => {
+    return cartView.length > 0 && !notice && isIdle;
+  }, [cartView.length, notice, isIdle]);
+
+  const showStepContacto = useMemo(() => {
+    return showIdleHelp && !contacto.trim();
+  }, [showIdleHelp, contacto]);
+
+  const showStepNombre = useMemo(() => {
+    return showIdleHelp && Boolean(contacto.trim());
+  }, [showIdleHelp, contacto]);
+
   const iva = useMemo(() => roundMoney(subtotal * IVA_RATE), [subtotal]);
   const total = useMemo(() => roundMoney(subtotal + iva), [subtotal, iva]);
 
@@ -443,6 +475,19 @@ export default function PosPage() {
     setProductQuery("");
     setSelectedCategoria("");
     setSelectedMarca("");
+  }
+
+  function clearPosCapture() {
+    clearPosInputs();
+    setContacto("");
+    setNotice("");
+    if (clients && clients.length > 0) {
+      const pub = clients.find((c) => c.id === "c1");
+      setClientId(pub?.id ?? clients[0]!.id);
+    }
+    window.localStorage.removeItem("mxr_last_client_id");
+    window.localStorage.removeItem("mxr_last_contacto");
+    markActivity();
   }
 
   function resolveClientForOperacion() {
@@ -456,6 +501,7 @@ export default function PosPage() {
   }
 
   function guardarCotizacion() {
+    markActivity();
     const client = resolveClientForOperacion();
     if (!client) return;
 
@@ -535,6 +581,7 @@ export default function PosPage() {
   }
 
   function generarVenta() {
+    markActivity();
     const client = resolveClientForOperacion();
     if (!client) return;
 
@@ -572,6 +619,28 @@ export default function PosPage() {
       total: tot,
     });
 
+    addVenta({
+      folio: result.folio,
+      createdAt: result.createdAt,
+      fecha,
+      clientId: client.id,
+      clienteNombre: client.nombre ?? "",
+      clienteTelefono: client.telefono ?? "",
+      contacto,
+      subtotal: sub,
+      iva: iv,
+      total: tot,
+      lines: partidas.map((p) => ({
+        productId: "",
+        sku: p.sku,
+        nombre: p.nombre,
+        presentacion: p.presentacion,
+        qty: p.qty,
+        unitPrice: p.unitPrice,
+        lineTotal: p.lineTotal,
+      })),
+    });
+
     try {
       const win = window.open("about:blank", "_blank");
       if (!win) return;
@@ -599,6 +668,9 @@ export default function PosPage() {
           title="Punto de venta / Cotización"
           right={
             <div className="flex items-center gap-2">
+              <Button variant="secondary" onClick={clearPosCapture}>
+                Limpiar
+              </Button>
               <Button
                 variant="primary"
                 disabled={cartView.length === 0}
@@ -625,8 +697,8 @@ export default function PosPage() {
           {cartView.length === 0 ? (
             <div className="mb-4">
               <Callout title="Guía rápida">
-                1) Selecciona un cliente (o deja Público general). 2) Busca un producto por texto o usa
-                Categoría → Marca. 3) Agrega productos al carrito. 4) Ajusta cantidades y al final genera
+                1) Selecciona productos usando Categoría → Marca → Productos (o búsqueda por texto). 2)
+                Ajusta cantidades/precios en el carrito. 3) Captura # de contacto si aplica. 4) Genera
                 Cotización o Venta.
               </Callout>
             </div>
@@ -637,30 +709,102 @@ export default function PosPage() {
               <Label>Cliente (buscar por nombre o teléfono)</Label>
               <Input
                 value={clientQuery}
-                onChange={(e) => setClientQuery(e.target.value)}
+                onChange={(e) => {
+                  markActivity();
+                  setClientQuery(e.target.value);
+                }}
                 placeholder="Ej. 9991112233 o Constructora"
               />
             </div>
             <div className="space-y-2">
               <Label>Seleccionar cliente</Label>
-              <Select value={clientId} onChange={(e) => setClientId(e.target.value)}>
+              <div className="relative">
+                {showStepNombre ? (
+                  <div className="pointer-events-none absolute -top-3 left-2 z-10">
+                    <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-semibold text-zinc-700 shadow-sm motion-safe:animate-bounce">
+                      <span>Paso 3</span>
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="text-zinc-900"
+                      >
+                        <path
+                          d="M12 5v12m0 0l-6-6m6 6l6-6"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      <span>Nombre / cliente</span>
+                    </div>
+                  </div>
+                ) : null}
+
+                <Select
+                  value={clientId}
+                  onChange={(e) => {
+                    markActivity();
+                    const nextId = e.target.value;
+                    setClientId(nextId);
+                    setClientQuery("");
+                    const nextClient = clients.find((c) => c.id === nextId);
+                    if (!contacto.trim() && nextClient?.telefono) {
+                      setContacto(nextClient.telefono);
+                    }
+                  }}
+                >
                 {filteredClients.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.nombre}
                     {c.telefono ? ` · ${c.telefono}` : ""}
                   </option>
                 ))}
-              </Select>
+                </Select>
+              </div>
             </div>
           </div>
 
           <div className="mt-4 space-y-2">
             <Label># de contacto</Label>
-            <Input
-              value={contacto}
-              onChange={(e) => setContacto(e.target.value)}
-              placeholder="Ej. 9991234567"
-            />
+            <div className="relative">
+              {showStepContacto ? (
+                <div className="pointer-events-none absolute -top-3 left-2 z-10">
+                  <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-semibold text-zinc-700 shadow-sm motion-safe:animate-bounce">
+                    <span>Paso 2</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="text-zinc-900"
+                    >
+                      <path
+                        d="M12 5v12m0 0l-6-6m6 6l6-6"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span>Captura # de contacto</span>
+                  </div>
+                </div>
+              ) : null}
+
+              <Input
+                value={contacto}
+                onChange={(e) => {
+                  markActivity();
+                  setContacto(e.target.value);
+                }}
+                placeholder="Ej. 9991234567"
+              />
+            </div>
             <div className="text-xs text-zinc-500">
               Tip: si estás en Público general, este teléfono sirve para identificar al cliente y luego lo
               puedes administrar en Clientes.
@@ -669,11 +813,38 @@ export default function PosPage() {
 
           <div className="mt-4 space-y-2">
             <Label>Producto (SKU / nombre / presentación)</Label>
-            <Input
-              value={productQuery}
-              onChange={(e) => setProductQuery(e.target.value)}
-              placeholder="Ej. Impermeabilizante 7 años 19L"
-            />
+            <div className="relative">
+              {showTutorialStep1 ? (
+                <div className="pointer-events-none absolute -top-3 left-2 z-10">
+                  <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-semibold text-zinc-700 shadow-sm motion-safe:animate-bounce">
+                    <span>Paso 1</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="text-zinc-900"
+                    >
+                      <path
+                        d="M12 5v12m0 0l-6-6m6 6l6-6"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span>Selecciona productos</span>
+                  </div>
+                </div>
+              ) : null}
+
+              <Input
+                value={productQuery}
+                onChange={(e) => setProductQuery(e.target.value)}
+                placeholder="Ej. Impermeabilizante 7 años 19L"
+              />
+            </div>
             <div className="text-xs text-zinc-500">
               Tip: puedes buscar por texto, o usar Categoría → Marca.
             </div>

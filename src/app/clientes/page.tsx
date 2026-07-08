@@ -22,6 +22,15 @@ export default function ClientesPage() {
   const [nuevoEmail, setNuevoEmail] = useState("");
   const [nuevoTipo, setNuevoTipo] = useState<"no_factura" | "factura">("no_factura");
 
+  const [nuevoRfc, setNuevoRfc] = useState("");
+  const [nuevoRazonSocial, setNuevoRazonSocial] = useState("");
+  const [nuevoRegimenFiscal, setNuevoRegimenFiscal] = useState("");
+  const [nuevoUsoCfdi, setNuevoUsoCfdi] = useState("");
+  const [nuevoCpFiscal, setNuevoCpFiscal] = useState("");
+  const [nuevoEmailFacturacion, setNuevoEmailFacturacion] = useState("");
+
+  const [fiscalClientId, setFiscalClientId] = useState<string>("");
+
   const [selectedIds, setSelectedIds] = useState<Record<string, boolean>>({});
 
   const filtered = useMemo(() => {
@@ -75,13 +84,64 @@ export default function ClientesPage() {
       ensureNoFacturaClient({ telefono, nombre });
     } else {
       if (!nombre) return;
-      addClient({ nombre, telefono, email, tipo: "factura" });
+      const rfc = nuevoRfc.trim();
+      const razonSocial = nuevoRazonSocial.trim();
+      if (!rfc || !razonSocial) return;
+      const created = addClient({
+        nombre,
+        telefono,
+        email,
+        tipo: "factura",
+        rfc,
+        razonSocial,
+        regimenFiscal: nuevoRegimenFiscal.trim(),
+        usoCfdi: nuevoUsoCfdi.trim(),
+        cpFiscal: nuevoCpFiscal.trim(),
+        emailFacturacion: nuevoEmailFacturacion.trim(),
+      });
+      setFiscalClientId(created.id);
     }
 
     setNuevoNombre("");
     setNuevoTelefono("");
     setNuevoEmail("");
     setNuevoTipo("no_factura");
+
+    setNuevoRfc("");
+    setNuevoRazonSocial("");
+    setNuevoRegimenFiscal("");
+    setNuevoUsoCfdi("");
+    setNuevoCpFiscal("");
+    setNuevoEmailFacturacion("");
+  }
+
+  const fiscalClient = useMemo(() => {
+    if (!fiscalClientId) return null;
+    return clients.find((c) => c.id === fiscalClientId) ?? null;
+  }, [clients, fiscalClientId]);
+
+  function updateFiscal(patch: {
+    rfc?: string;
+    razonSocial?: string;
+    regimenFiscal?: string;
+    usoCfdi?: string;
+    cpFiscal?: string;
+    emailFacturacion?: string;
+  }) {
+    if (!fiscalClient) return;
+    updateClient(fiscalClient.id, {
+      nombre: fiscalClient.nombre,
+      telefono: fiscalClient.telefono,
+      email: fiscalClient.email ?? "",
+      tipo: fiscalClient.tipo,
+      aliases: fiscalClient.aliases ?? [],
+      rfc: patch.rfc ?? fiscalClient.rfc ?? "",
+      razonSocial: patch.razonSocial ?? fiscalClient.razonSocial ?? "",
+      regimenFiscal: patch.regimenFiscal ?? fiscalClient.regimenFiscal ?? "",
+      usoCfdi: patch.usoCfdi ?? fiscalClient.usoCfdi ?? "",
+      cpFiscal: patch.cpFiscal ?? fiscalClient.cpFiscal ?? "",
+      emailFacturacion: patch.emailFacturacion ?? fiscalClient.emailFacturacion ?? "",
+    });
   }
 
   return (
@@ -266,11 +326,128 @@ export default function ClientesPage() {
               <Label>Correo (opcional)</Label>
               <Input value={nuevoEmail} onChange={(e) => setNuevoEmail(e.target.value)} />
             </div>
+
+            {nuevoTipo === "factura" ? (
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+                <div className="text-xs font-semibold text-zinc-800">Datos fiscales (CFDI)</div>
+                <div className="mt-2 space-y-2">
+                  <div>
+                    <Label>RFC</Label>
+                    <Input value={nuevoRfc} onChange={(e) => setNuevoRfc(e.target.value)} />
+                  </div>
+                  <div>
+                    <Label>Razón social</Label>
+                    <Input
+                      value={nuevoRazonSocial}
+                      onChange={(e) => setNuevoRazonSocial(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Código postal (domicilio fiscal)</Label>
+                    <Input value={nuevoCpFiscal} onChange={(e) => setNuevoCpFiscal(e.target.value)} />
+                  </div>
+                  <div>
+                    <Label>Régimen fiscal</Label>
+                    <Input
+                      value={nuevoRegimenFiscal}
+                      onChange={(e) => setNuevoRegimenFiscal(e.target.value)}
+                      placeholder="Ej. 601 - General de Ley Personas Morales"
+                    />
+                  </div>
+                  <div>
+                    <Label>Uso CFDI</Label>
+                    <Input
+                      value={nuevoUsoCfdi}
+                      onChange={(e) => setNuevoUsoCfdi(e.target.value)}
+                      placeholder="Ej. G03 - Gastos en general"
+                    />
+                  </div>
+                  <div>
+                    <Label>Correo de facturación (opcional)</Label>
+                    <Input
+                      value={nuevoEmailFacturacion}
+                      onChange={(e) => setNuevoEmailFacturacion(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : null}
             <div className="pt-2">
               <Button className="w-full" variant="primary" onClick={crearCliente}>
                 Guardar cliente
               </Button>
             </div>
+          </div>
+        </Card>
+
+        <Card title="Datos fiscales">
+          <div className="space-y-3">
+            <div>
+              <Label>Cliente</Label>
+              <select
+                value={fiscalClientId}
+                onChange={(e) => setFiscalClientId(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm"
+              >
+                <option value="">Selecciona…</option>
+                {clients
+                  .filter((c) => c.id !== "c1")
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre}
+                      {c.tipo === "factura" ? " · CLI" : " · MO"}
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            {!fiscalClient ? (
+              <div className="text-sm text-zinc-500">Selecciona un cliente para editar sus datos fiscales.</div>
+            ) : (
+              <div className="space-y-2">
+                <div>
+                  <Label>RFC</Label>
+                  <Input value={fiscalClient.rfc ?? ""} onChange={(e) => updateFiscal({ rfc: e.target.value })} />
+                </div>
+                <div>
+                  <Label>Razón social</Label>
+                  <Input
+                    value={fiscalClient.razonSocial ?? ""}
+                    onChange={(e) => updateFiscal({ razonSocial: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Código postal (domicilio fiscal)</Label>
+                  <Input
+                    value={fiscalClient.cpFiscal ?? ""}
+                    onChange={(e) => updateFiscal({ cpFiscal: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Régimen fiscal</Label>
+                  <Input
+                    value={fiscalClient.regimenFiscal ?? ""}
+                    onChange={(e) => updateFiscal({ regimenFiscal: e.target.value })}
+                    placeholder="Ej. 601 - General de Ley Personas Morales"
+                  />
+                </div>
+                <div>
+                  <Label>Uso CFDI</Label>
+                  <Input
+                    value={fiscalClient.usoCfdi ?? ""}
+                    onChange={(e) => updateFiscal({ usoCfdi: e.target.value })}
+                    placeholder="Ej. G03 - Gastos en general"
+                  />
+                </div>
+                <div>
+                  <Label>Correo de facturación (opcional)</Label>
+                  <Input
+                    value={fiscalClient.emailFacturacion ?? ""}
+                    onChange={(e) => updateFiscal({ emailFacturacion: e.target.value })}
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </Card>
       </div>

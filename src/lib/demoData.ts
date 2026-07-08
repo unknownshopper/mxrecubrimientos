@@ -9,6 +9,9 @@ export type DemoProduct = {
   precio: number;
   stock: number;
   stockMinimo: number;
+  descripcion?: string;
+  imagenUrl?: string;
+  fichaTecnicaUrl?: string;
 };
 
 export type DemoClient = {
@@ -19,11 +22,17 @@ export type DemoClient = {
   tipo: "no_factura" | "factura";
   aliases?: string[];
   telefonoNorm?: string;
+  rfc?: string;
+  razonSocial?: string;
+  regimenFiscal?: string;
+  usoCfdi?: string;
+  cpFiscal?: string;
+  emailFacturacion?: string;
 };
 
 export const IVA_RATE = 0.16;
 
-export const DEMO_DATA_VERSION = 3;
+export const DEMO_DATA_VERSION = 4;
 
 function makeId(prefix: string, n: number) {
   return `${prefix}${String(n).padStart(2, "0")}`;
@@ -190,6 +199,12 @@ export const demoClients: DemoClient[] = [
     tipo: "factura",
     aliases: [],
     telefonoNorm: "9991112233",
+    rfc: "COS990101AAA",
+    razonSocial: "CONSTRUCTORA DEL SURESTE SA DE CV",
+    regimenFiscal: "601 - General de Ley Personas Morales",
+    usoCfdi: "G03 - Gastos en general",
+    cpFiscal: "86000",
+    emailFacturacion: "facturacion@constructorasur.mx",
   },
   {
     id: "c3",
@@ -199,5 +214,11 @@ export const demoClients: DemoClient[] = [
     tipo: "factura",
     aliases: [],
     telefonoNorm: "9994445566",
+    rfc: "HOR010203BBB",
+    razonSocial: "HOTEL RIVIERA SA DE CV",
+    regimenFiscal: "601 - General de Ley Personas Morales",
+    usoCfdi: "G03 - Gastos en general",
+    cpFiscal: "86000",
+    emailFacturacion: "facturacion@hotelriviera.mx",
   },
 ];

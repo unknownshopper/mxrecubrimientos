@@ -40,6 +40,51 @@ export type Cotizacion = {
   lines: CotizacionLine[];
 };
 
+export type VentaLine = {
+  productId: string;
+  sku: string;
+  nombre: string;
+  presentacion: string;
+  qty: number;
+  unitPrice: number;
+  lineTotal: number;
+};
+
+export type Venta = {
+  id: string;
+  folio: string;
+  createdAt: string;
+  fecha: string;
+  clientId: string;
+  clienteNombre: string;
+  clienteTelefono: string;
+  contacto: string;
+  subtotal: number;
+  iva: number;
+  total: number;
+  lines: VentaLine[];
+};
+
+export type Factura = {
+  id: string;
+  createdAt: string;
+  ventaId: string;
+  folioVenta: string;
+  fechaVenta: string;
+  clienteNombre: string;
+  clienteTelefono: string;
+  contacto: string;
+  subtotal: number;
+  iva: number;
+  total: number;
+  rfc: string;
+  razonSocial: string;
+  regimenFiscal: string;
+  usoCfdi: string;
+  cpFiscal: string;
+  emailFacturacion: string;
+};
+
 export type CartLineView = {
   product: DemoProduct;
   qty: number;
@@ -53,6 +98,10 @@ type DemoStoreState = {
   cart: CartLine[];
   cartView: CartLineView[];
   cotizaciones: Cotizacion[];
+  ventas: Venta[];
+  facturas: Factura[];
+  addProduct: (data: Omit<DemoProduct, "id">) => DemoProduct;
+  updateProduct: (id: string, patch: Partial<Omit<DemoProduct, "id">>) => void;
   addToCart: (productId: string) => void;
   setQty: (productId: string, qty: number) => void;
   setUnitPrice: (productId: string, unitPrice: number) => void;
@@ -61,6 +110,12 @@ type DemoStoreState = {
     telefono: string;
     email?: string;
     tipo?: "no_factura" | "factura";
+    rfc?: string;
+    razonSocial?: string;
+    regimenFiscal?: string;
+    usoCfdi?: string;
+    cpFiscal?: string;
+    emailFacturacion?: string;
   }) => DemoClient;
   updateClient: (id: string, data: {
     nombre: string;
@@ -68,12 +123,20 @@ type DemoStoreState = {
     email?: string;
     tipo?: "no_factura" | "factura";
     aliases?: string[];
+    rfc?: string;
+    razonSocial?: string;
+    regimenFiscal?: string;
+    usoCfdi?: string;
+    cpFiscal?: string;
+    emailFacturacion?: string;
   }) => void;
   ensureNoFacturaClient: (data: { telefono?: string; nombre?: string }) => DemoClient;
   deleteClients: (ids: string[]) => void;
   addCotizacion: (data: Omit<Cotizacion, "id">) => Cotizacion;
   updateCotizacion: (id: string, patch: Partial<Omit<Cotizacion, "id">>) => void;
   deleteCotizacion: (id: string) => void;
+  addVenta: (data: Omit<Venta, "id">) => Venta;
+  addFactura: (data: Omit<Factura, "id" | "createdAt">) => Factura;
   clearCart: () => void;
   checkout: () => {
     folio: string;
@@ -152,6 +215,8 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [clients, setClients] = useState<DemoClient[]>(demoClients);
   const [cotizaciones, setCotizaciones] = useState<Cotizacion[]>([]);
+  const [ventas, setVentas] = useState<Venta[]>([]);
+  const [facturas, setFacturas] = useState<Factura[]>([]);
 
   useEffect(() => {
     const currentVersion = window.localStorage.getItem("mxr_demo_version");
@@ -161,18 +226,24 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       window.localStorage.setItem("mxr_cart", JSON.stringify([]));
       window.localStorage.setItem("mxr_clients", JSON.stringify(demoClients));
       window.localStorage.setItem("mxr_cotizaciones", JSON.stringify([]));
+      window.localStorage.setItem("mxr_ventas", JSON.stringify([]));
+      window.localStorage.setItem("mxr_facturas", JSON.stringify([]));
     }
 
     const p = safeParse<DemoProduct[]>(window.localStorage.getItem("mxr_products"));
     const c = safeParse<CartLine[]>(window.localStorage.getItem("mxr_cart"));
     const cl = safeParse<DemoClient[]>(window.localStorage.getItem("mxr_clients"));
     const cz = safeParse<Cotizacion[]>(window.localStorage.getItem("mxr_cotizaciones"));
+    const vt = safeParse<Venta[]>(window.localStorage.getItem("mxr_ventas"));
+    const fc = safeParse<Factura[]>(window.localStorage.getItem("mxr_facturas"));
 
     setTimeout(() => {
       if (p && Array.isArray(p) && p.length > 0) setProducts(p);
       if (c && Array.isArray(c)) setCart(c);
       if (cl && Array.isArray(cl) && cl.length > 0) setClients(cl);
       if (cz && Array.isArray(cz)) setCotizaciones(cz);
+      if (vt && Array.isArray(vt)) setVentas(vt);
+      if (fc && Array.isArray(fc)) setFacturas(fc);
     }, 0);
   }, []);
 
@@ -192,6 +263,14 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     window.localStorage.setItem("mxr_cotizaciones", JSON.stringify(cotizaciones));
   }, [cotizaciones]);
 
+  useEffect(() => {
+    window.localStorage.setItem("mxr_ventas", JSON.stringify(ventas));
+  }, [ventas]);
+
+  useEffect(() => {
+    window.localStorage.setItem("mxr_facturas", JSON.stringify(facturas));
+  }, [facturas]);
+
   const cartView = useMemo<CartLineView[]>(() => {
     return cart
       .map((l) => {
@@ -204,6 +283,22 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
   }, [cart, products]);
 
   const api = useMemo<DemoStoreState>(() => {
+    function addProduct(data: Omit<DemoProduct, "id">) {
+      const createdAt = new Date().toISOString();
+      const product: DemoProduct = {
+        id: `p-${createdAt.replaceAll(":", "").replaceAll("-", "")}-${Math.floor(
+          Math.random() * 9000 + 1000,
+        )}`,
+        ...data,
+      };
+      setProducts((prev) => [product, ...prev]);
+      return product;
+    }
+
+    function updateProduct(id: string, patch: Partial<Omit<DemoProduct, "id">>) {
+      setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+    }
+
     function addToCart(productId: string) {
       const product = products.find((p) => p.id === productId);
       if (!product) return;
@@ -244,6 +339,12 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       telefono: string;
       email?: string;
       tipo?: "no_factura" | "factura";
+      rfc?: string;
+      razonSocial?: string;
+      regimenFiscal?: string;
+      usoCfdi?: string;
+      cpFiscal?: string;
+      emailFacturacion?: string;
     }) {
       const createdAt = new Date().toISOString();
       const telefono = data.telefono.trim();
@@ -258,6 +359,12 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
         tipo: data.tipo ?? "no_factura",
         aliases: [],
         telefonoNorm,
+        rfc: data.rfc?.trim() ?? "",
+        razonSocial: data.razonSocial?.trim() ?? "",
+        regimenFiscal: data.regimenFiscal?.trim() ?? "",
+        usoCfdi: data.usoCfdi?.trim() ?? "",
+        cpFiscal: data.cpFiscal?.trim() ?? "",
+        emailFacturacion: data.emailFacturacion?.trim() ?? "",
       };
       setClients((prev) => [client, ...prev]);
       return client;
@@ -271,6 +378,12 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
         email?: string;
         tipo?: "no_factura" | "factura";
         aliases?: string[];
+        rfc?: string;
+        razonSocial?: string;
+        regimenFiscal?: string;
+        usoCfdi?: string;
+        cpFiscal?: string;
+        emailFacturacion?: string;
       },
     ) {
       const telefono = data.telefono.trim();
@@ -286,6 +399,19 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
                 tipo: data.tipo ?? c.tipo,
                 aliases: data.aliases ?? c.aliases ?? [],
                 telefonoNorm,
+                rfc: data.rfc !== undefined ? data.rfc.trim() : (c.rfc ?? ""),
+                razonSocial:
+                  data.razonSocial !== undefined ? data.razonSocial.trim() : (c.razonSocial ?? ""),
+                regimenFiscal:
+                  data.regimenFiscal !== undefined
+                    ? data.regimenFiscal.trim()
+                    : (c.regimenFiscal ?? ""),
+                usoCfdi: data.usoCfdi !== undefined ? data.usoCfdi.trim() : (c.usoCfdi ?? ""),
+                cpFiscal: data.cpFiscal !== undefined ? data.cpFiscal.trim() : (c.cpFiscal ?? ""),
+                emailFacturacion:
+                  data.emailFacturacion !== undefined
+                    ? data.emailFacturacion.trim()
+                    : (c.emailFacturacion ?? ""),
               }
             : c,
         ),
@@ -360,6 +486,31 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       setCotizaciones((prev) => prev.filter((c) => c.id !== id));
     }
 
+    function addVenta(data: Omit<Venta, "id">) {
+      const createdAt = new Date().toISOString();
+      const venta: Venta = {
+        id: `vta-${createdAt.replaceAll(":", "").replaceAll("-", "")}-${Math.floor(
+          Math.random() * 9000 + 1000,
+        )}`,
+        ...data,
+      };
+      setVentas((prev) => [venta, ...prev]);
+      return venta;
+    }
+
+    function addFactura(data: Omit<Factura, "id" | "createdAt">) {
+      const createdAt = new Date().toISOString();
+      const factura: Factura = {
+        id: `fac-${createdAt.replaceAll(":", "").replaceAll("-", "")}-${Math.floor(
+          Math.random() * 9000 + 1000,
+        )}`,
+        createdAt,
+        ...data,
+      };
+      setFacturas((prev) => [factura, ...prev]);
+      return factura;
+    }
+
     function checkout() {
       const createdAt = new Date().toISOString();
       const folio = `VTA-${createdAt.slice(0, 10).replaceAll("-", "")}-${Math.floor(
@@ -387,6 +538,10 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       cart,
       cartView,
       cotizaciones,
+      ventas,
+      facturas,
+      addProduct,
+      updateProduct,
       addToCart,
       setQty,
       setUnitPrice,
@@ -397,10 +552,12 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       addCotizacion,
       updateCotizacion,
       deleteCotizacion,
+      addVenta,
+      addFactura,
       clearCart,
       checkout,
     };
-  }, [products, clients, cart, cartView, cotizaciones]);
+  }, [products, clients, cart, cartView, cotizaciones, ventas, facturas]);
 
   return <DemoStoreContext.Provider value={api}>{children}</DemoStoreContext.Provider>;
 }
