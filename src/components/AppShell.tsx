@@ -23,6 +23,12 @@ function NavLink({ href, label }: { href: string; label: string }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isPublic = pathname === "/" || pathname.startsWith("/facturacion");
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/";
+  }
+
   return (
     <div className="min-h-screen bg-zinc-50">
       <header className="border-b border-zinc-200 bg-white">
@@ -59,15 +65,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     Facturación
                   </Button>
                 </Link>
-                <Link href="/pos">
+                <Link href="/login">
                   <Button variant="secondary" title="Acceso al sistema">
                     Login
                   </Button>
                 </Link>
               </>
             ) : (
-              <Button variant="secondary" disabled title="Login (próximamente)">
-                Login
+              <Button variant="secondary" onClick={logout} title="Cerrar sesión">
+                Salir
               </Button>
             )}
           </div>

@@ -163,7 +163,7 @@ export default function Landing2ProductPage() {
                   Facturación
                 </Button>
               </Link>
-              <Link href="/pos">
+              <Link href="/login">
                 <Button variant="secondary" className="w-full">
                   Login
                 </Button>
