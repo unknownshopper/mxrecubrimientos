@@ -6,6 +6,11 @@ export function middleware(req: NextRequest) {
   const url = req.nextUrl;
   const pathname = url.pathname;
 
+  const looksLikeAsset = pathname.includes(".") && !pathname.startsWith("/api/");
+  if (looksLikeAsset) {
+    return NextResponse.next();
+  }
+
   if (
     pathname === "/" ||
     pathname.startsWith("/facturacion") ||

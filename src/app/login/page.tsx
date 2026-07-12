@@ -47,7 +47,7 @@ function LoginInner() {
         <form className="space-y-3" onSubmit={onSubmit}>
           <div>
             <div className="mb-1 text-xs font-semibold text-zinc-700">Usuario</div>
-            <Input value={user} onChange={(e) => setUser(e.target.value)} placeholder="admin" />
+            <Input value={user} onChange={(e) => setUser(e.target.value)} placeholder="Usuario" />
           </div>
 
           <div>
@@ -55,7 +55,7 @@ function LoginInner() {
             <Input
               value={pass}
               onChange={(e) => setPass(e.target.value)}
-              placeholder="demomx"
+              placeholder="••••••"
               type="password"
             />
           </div>
