@@ -22,7 +22,11 @@ function NavLink({ href, label }: { href: string; label: string }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isPublic = pathname === "/" || pathname.startsWith("/facturacion");
+  const isPublic =
+    pathname === "/" ||
+    pathname.startsWith("/facturacion") ||
+    pathname.startsWith("/landing-2") ||
+    pathname.startsWith("/login");
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -47,7 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div />
           ) : (
             <nav className="hidden items-center gap-1 sm:flex">
-              <NavLink href="/" label="Inicio" />
+              <NavLink href="/pos" label="Inicio" />
               <NavLink href="/pos" label="POS" />
               <NavLink href="/cotizaciones" label="Cotizaciones" />
               <NavLink href="/inventario" label="Inventario" />
