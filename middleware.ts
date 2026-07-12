@@ -14,7 +14,6 @@ export function middleware(req: NextRequest) {
   if (
     pathname === "/" ||
     pathname.startsWith("/facturacion") ||
-    pathname.startsWith("/landing-2") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/api/auth")
   ) {

@@ -25,7 +25,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isPublic =
     pathname === "/" ||
     pathname.startsWith("/facturacion") ||
-    pathname.startsWith("/landing-2") ||
     pathname.startsWith("/login");
 
   async function logout() {
